@@ -38,7 +38,15 @@ function figureChecks(g, label) {
   const fig = q(g, '#visitor .obs-fig');
   log(!!fig, `${label}: 全身の絵が、応対の画面に立っている`);
   log(q(g, '#visitor').scrollTop === 0, `${label}: 絵がずれていない（頭が切れない）`);
+  const toto = q(g, '#toto .dialogue-sprite');
+  const art = q(g, '#bg').getBoundingClientRect();
   const bubble = q(g, '#v-bubble');
+  const tr = toto?.getBoundingClientRect(), vr = q(g, '#visitor-wrap').getBoundingClientRect();
+  log(!!toto && toto.naturalWidth > 0 && tr.left < vr.left, `${label}: トトの透過立ち絵がレオンの左にある`);
+  log(bubble.getBoundingClientRect().top >= art.bottom - 1, `${label}: 会話は人物の下にあり、調べる場所をふさがない`);
+  const word = q(g, '#v-bubble .word');
+  log(word?.tagName === 'BUTTON' && word.type === 'button' && !!word.getAttribute('aria-label'), `${label}: 聞き返しはキーボードで操作できるボタン`);
+  log(g.doc.documentElement.scrollWidth <= g.doc.documentElement.clientWidth, `${label}: 横スクロールが増えていない`);
   log(!bubble.classList.contains('hidden') && bubble.offsetHeight > 0, `${label}: レオンの吹き出しが見えている`);
   // 調べる場所：すべて舞台の中にあり、押したときに一番上にあるのがその場所（ほかの物にふさがれていない）
   const keys = [...new Set($$(g, '#visitor .spot').map((s) => s.dataset.look))];
@@ -60,6 +68,7 @@ async function tutorialRun(w, h, label) {
   q(g, '.spot[data-look="hands"]').click(); await wait(100);
   log(S(g).saw.hands && q(g, '#v-bubble').textContent.includes('一騎打ち'), `${label}/手引き: 手を調べても、レオンの話は残る`);
   log(!S(g).busy, `${label}/手引き: 調べたあと、待たされない`);
+  log(q(g, '#toast').classList.contains('hidden'), `${label}/手引き: 次のお知らせに余計なお知らせが重ならない`);
   log(!!q(g, '.reply[data-o="tired"] .r-clue'), `${label}/手引き: 手から生まれた返事（🔍 手）が出る`);
   await until(() => q(g, '#tut-modal .tm-ok')); await wait(100); q(g, '#tut-modal .tm-ok').click(); await wait(700);
   q(g, '#v-bubble .word.tut-target').click();
@@ -82,6 +91,7 @@ async function playRun(w, h, label) {
   spot.click(); spot.click(); $$(g, '.spot[data-look="hands"]')[1].click();
   const memo = S(g).memoOrder.filter((k) => k === 'nerve').length;
   log(memo === 1 && $$(g, '#memo-list li').length === 1, `${label}: 手を3回押しても、メモは1つ`);
+  log(q(g, '#toto-say').getBoundingClientRect().top >= q(g, '#bg').getBoundingClientRect().bottom - 1, `${label}: 調べたことも絵の下に出る`);
   log(q(g, '#v-bubble').textContent === line, `${label}: 調べても、会話は巻きもどらない`);
   log(q(g, '.spot.lead[data-look="hands"]').classList.contains('done'), `${label}: 調べた場所に ✓`);
   log(q(g, '#look-count').textContent.includes('1 / 4'), `${label}: 調べた数 1 / 4`);
@@ -118,6 +128,7 @@ async function playRun(w, h, label) {
     await tutorialRun(390, 844, 'mobile');
     await playRun(1280, 800, 'desktop');
     await playRun(390, 844, 'mobile');
+    await playRun(320, 568, 'mobile-small');
   } catch (e) { log(false, 'exception: ' + e.message); }
   try { if (saved === null) localStorage.removeItem('okaeri_v2.tutorialDone'); else localStorage.setItem('okaeri_v2.tutorialDone', saved); } catch (e) { /* */ }
   document.querySelector('#result').textContent = failed ? `FAIL (${failed})` : 'PASS';

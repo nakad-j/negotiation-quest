@@ -313,11 +313,12 @@ function render() {
   renderLeon(); renderHud(); renderMemo();
   if (!S.over) renderReplies();
   document.body.classList.toggle('busy', S.busy);
+  document.body.classList.toggle('negotiating', S.met && !S.over);
   document.body.classList.toggle('talking', S.met); // 話しはじめるまで（導入）は、返事と「話をやめる」を出さない
   TUT.mark();
 }
 function wordsToHtml(t) {
-  return t.replace(/\{(\w+)\|([^}]+)\}/g, (_, k, w) => `<span class="word ${S.mirrored.has(k) ? 'used' : ''}" data-w="${k}" data-txt="${w}">${w}</span>`);
+  return t.replace(/\{(\w+)\|([^}]+)\}/g, (_, k, w) => `<button type="button" class="word ${S.mirrored.has(k) ? 'used' : ''}" data-w="${k}" data-txt="${w}" aria-label="「${w}」を聞き返す">${w}</button>`);
 }
 async function leonSay(r) {
   const b = $('#v-bubble');
@@ -399,6 +400,7 @@ const OUTCOMES = {
 
 async function finish(id) {
   S.over = true; S.busy = false;
+  document.body.classList.remove('negotiating');
   const o = OUTCOMES[id];
   const before = S.stamina;
   S.stamina = Math.max(0, S.stamina + (o.eff.st || 0));
@@ -516,7 +518,7 @@ function look(k) {
   totoSay(`🔍 ${LOOKS[k].see}`, true); // 読み終わるのを待たない（文字は次の手まで残る）
   render();
   const born = OPTIONS.some((o) => o.clue === k && S.shown.includes(o.id));
-  toast(born ? '🔍 気づいたことから、返事がひとつ浮かんだ' : '🔍 気づいたことを、メモに書いた');
+  if (!TUT.active) toast(born ? '🔍 気づいたことから、返事がひとつ浮かんだ' : '🔍 気づいたことを、メモに書いた');
 }
 async function goFight() {
   S.busy = true; render();
@@ -538,7 +540,7 @@ const LEON_FIRST = '魔王はどこだ！ 勇者レオン、魔王に{duel|一�
 // 事情（証・協会・家族…）は明かさない。わけがありそうだ、とだけ。
 const LEON_ARRIVES = [
   { bg: 'hall', caption: '最初のお客さま', cast: [['toto', { expr: 'neutral' }]], speaker: 'トト（あなた）',
-    text: '（カラン、と呼び鈴。……ぴかぴかの鎧の若者だ）' },
+    text: '（カラン、と呼び鈴。……立派な鎧を着た勇者だ）' },
   { cast: [['toto', { expr: 'sweat' }], ['leon', { expr: 'neutral' }]], speaker: '勇者レオン',
     text: '勇者レオンだ。\n……魔王の城というのは、ここで合っているか。' },
   { cast: [['toto', { expr: 'neutral' }], ['leon', { expr: 'neutral' }]], speaker: 'トト（あなた）',
@@ -555,7 +557,7 @@ async function start() {
   document.body.classList.toggle('painted', PAINT);
   document.body.classList.toggle('observable', OBSERVE);
   $('#bg').innerHTML = PAINT ? BOOK.bg('hall') : ART.bg.hall;
-  $('#toto').innerHTML = PAINT ? BOOK.figure('toto') : ART.toto({ expr: 'neutral' });
+  $('#toto').innerHTML = PAINT ? BOOK.dialogueFigure('toto') : ART.toto({ expr: 'neutral' });
   render();
   await playScene([
     // 導入：なぜトトが客と話すのか（魔王様は眠りたい／追い返すのではなく、納得して帰ってもらう）

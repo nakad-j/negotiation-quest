@@ -16,7 +16,7 @@ const BOOK = (() => {
   // 人物。names：場面の話し手の名前に含まれていれば、その人。face：場面データの expr → 設定画の表情（無い表情は base）
   const CHARS = {
     toto: {
-      fig: 'chara/toto_figure.jpg', name: 'トト', names: ['トト'], rank: 0, base: 'toto_basic',
+      fig: 'chara/toto_figure.jpg', dialogue: 'chara/toto_dialogue.webp', name: 'トト', names: ['トト'], rank: 0, base: 'toto_basic',
       face: { neutral: 'toto_basic', sweat: 'toto_surprised', worry: 'toto_troubled', resolve: 'toto_determined', smile: 'toto_smile' },
     },
     garza2: {
@@ -51,7 +51,7 @@ const BOOK = (() => {
   // 先に読みこんでおく（切り替えのちらつきを防ぐ）
   const pre = new Set(Object.values(BG).map((b) => A + b.src));
   Object.keys(CHARS).forEach((who) => { pre.add(A + CHARS[who].fig); Object.keys(CHARS[who].face).concat('').forEach((e) => pre.add(faceSrc(who, e))); });
-  Object.values(CHARS).forEach((c) => { if (c.observe) pre.add(A + c.observe.img); });
+  Object.values(CHARS).forEach((c) => { if (c.observe) pre.add(A + c.observe.img); if (c.dialogue) pre.add(A + c.dialogue); });
   pre.forEach((src) => { new Image().src = src; });
 
   return {
@@ -65,6 +65,11 @@ const BOOK = (() => {
     bg(key) { const b = BG[key]; return `<img class="paint-bg" src="${A}${b.src}" alt="">${b.tint ? `<div class="paint-tint ${b.tint}"></div>` : ''}`; },
     // 応対の画面の人物（#toto / #visitor の中身）
     figure(who) { return `<div class="arch" data-who="${who}">${arch(who)}</div>`; },
+    // 応対用の透過立ち絵。設定画の額は導入・結末の場面に残す。
+    dialogueFigure(who) {
+      const c = CHARS[who];
+      return c.dialogue ? `<img class="dialogue-sprite" src="${A}${c.dialogue}" alt="${c.name}">` : this.figure(who);
+    },
     // 顔絵（文章の枠・HUD・扉）
     face(who, expr, cls = 'bk-face') { return `<img class="${cls}" src="${faceSrc(who, expr)}" alt="">`; },
     // 応対の画面：いま話している人（ほかの人は少し暗く）

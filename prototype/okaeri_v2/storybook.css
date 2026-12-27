@@ -292,3 +292,97 @@ body.observable.talking #look-count { display: block; position: absolute; left: 
 @media (prefers-reduced-motion: reduce) {
   .spot, .spot.hit, .reply.fresh { animation: none; }
 }
+
+/* =====================================================================
+   対面で話す：人物は舞台の上、会話はその下。
+   応対だけに適用し、導入・結末の額と既存の調査座標は保つ。
+   ===================================================================== */
+body.observable.negotiating:not(.in-scene) #stage {
+  height: auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--art) auto auto;
+  align-content: start;
+  padding-bottom: 12px;
+  background: #2a2030;
+}
+body.observable.negotiating:not(.in-scene) #bg { inset: 0 0 auto; width: 100%; height: var(--art); }
+body.painted #toto .dialogue-sprite {
+  display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom center;
+  filter: drop-shadow(0 7px 10px #0009);
+  transition: filter .35s; pointer-events: none; user-select: none; -webkit-user-drag: none;
+}
+body.painted[data-speaker]:not([data-speaker="toto"]) #toto .dialogue-sprite {
+  filter: drop-shadow(0 7px 10px #0009) brightness(.82) saturate(.9);
+}
+body.observable.negotiating:not(.in-scene) #toto-say,
+body.observable.negotiating:not(.in-scene) #v-bubble {
+  position: relative; inset: auto; width: auto; max-width: none; align-self: start;
+  margin-top: 24px; min-width: 0;
+}
+body.observable.negotiating:not(.in-scene) #toto-say { grid-row: 2; }
+body.observable.negotiating:not(.in-scene) #v-bubble { grid-row: 3; }
+/* 「聞き返す」は通常のボタンと同じくキーボードでも選べる。 */
+button.word { font: inherit; color: inherit; border: 0; border-bottom: 2px dashed #8a5a20; }
+button.word.used { border-bottom-style: solid; border-bottom-color: #c8b088; }
+button.word:focus-visible { outline: 2px solid #7e5126; outline-offset: 2px; }
+body.observable.negotiating:not(.in-scene) #word-hint {
+  top: 8px; left: 50%; right: auto; transform: translateX(-50%);
+  max-width: calc(100% - 20px); width: max-content; text-align: center;
+}
+
+@media (min-width: 821px) {
+  body.observable.negotiating:not(.in-scene) #stage {
+    --art: clamp(320px, 30vw, 380px);
+    --fig-h: calc(var(--art) * 1.24);
+    --toto-h: calc(var(--art) * .88);
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    grid-template-rows: var(--art) auto;
+    column-gap: 18px;
+  }
+  body.observable.negotiating:not(.in-scene) #desk {
+    left: calc(27% - var(--toto-h) / 3); top: calc(var(--art) - var(--toto-h));
+    bottom: auto; width: calc(var(--toto-h) * 2 / 3); height: var(--toto-h);
+  }
+  body.observable.negotiating:not(.in-scene) #visitor-wrap {
+    left: auto; right: calc(26% - var(--fig-h) / 3); top: calc(var(--art) * .03);
+    bottom: auto; width: calc(var(--fig-h) * 2 / 3); height: calc(var(--art) * .97);
+  }
+  body.observable.negotiating:not(.in-scene) #toto-say {
+    grid-column: 1; grid-row: 2; margin: 24px 0 0 16px;
+  }
+  body.observable.negotiating:not(.in-scene) #v-bubble {
+    grid-column: 2; grid-row: 2; margin: 24px 16px 0 0;
+  }
+  body.observable.negotiating:not(.in-scene) #stage:has(#toto-say.hidden) #v-bubble {
+    grid-column: 1 / -1; margin-inline: 16px;
+  }
+}
+@media (max-width: 820px) {
+  body.observable.negotiating:not(.in-scene) #desk {
+    left: 1%; width: 34%; top: calc(var(--art) * .27); height: calc(var(--art) * .73);
+  }
+}
+@media (max-width: 480px) {
+  body.observable.negotiating:not(.in-scene) #stage { --art: 330px; }
+  body.observable.negotiating:not(.in-scene) #desk {
+    left: 1%; width: 32%; top: calc(var(--art) * .36); height: calc(var(--art) * .64);
+  }
+  body.observable.negotiating:not(.in-scene) #v-bubble { margin-left: 10px; }
+  body.observable.negotiating:not(.in-scene) #toto-say { margin-right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.painted #toto .dialogue-sprite { transition: none; }
+}
+
+/* 320px級の端末でも、訪問者がトトの顔を覆わないように。 */
+@media (max-width: 360px) {
+  body.observable.negotiating:not(.in-scene) #stage {
+    --art: 276px; --fig-h: calc(var(--art) * 1.22);
+  }
+}
+@media (max-width: 360px) {
+  /* 札の当たり判定は絵の位置を保ったまま、指で押せる幅を確保する。 */
+  body.observable.negotiating .spot[data-look="armor"] { min-width: 22px; }
+}
