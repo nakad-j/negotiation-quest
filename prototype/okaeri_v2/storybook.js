@@ -2,7 +2,7 @@
 //
 // ・絵は assets/ の切り抜き（assets/crop_keyvisual.py で picture/keyvisual/ の設定画から作る）。すべてローカル。
 // ・人物は「アーチ型の額」に入れて見せる（設定画の絵には背景がついていて、透過の立ち絵ではないため）。
-// ・話している人は明るく、聞いている人は少し暗く。話し手の表情は、文章の枠の顔絵で見せる。
+// ・話している人は明るく、聞いている人は少し暗く。レオン・トトの立ち絵の顔自体も変化する。
 // ・新しい訪問者は CHARS に1つ足すだけ（絵・名前・表情の対応）。描き方のコードは共通。
 // ・せりふ・進行・ルールには触れない。見た目だけ。
 const BOOK = (() => {
@@ -17,6 +17,7 @@ const BOOK = (() => {
   const CHARS = {
     toto: {
       fig: 'chara/toto_figure.jpg', dialogue: 'chara/toto_dialogue.webp', name: 'トト', names: ['トト'], rank: 0, base: 'toto_basic',
+      expressions: { sweat: 'sweat', worry: 'worry', resolve: 'resolve', smile: 'smile' },
       face: { neutral: 'toto_basic', sweat: 'toto_surprised', worry: 'toto_troubled', resolve: 'toto_determined', smile: 'toto_smile' },
     },
     garza2: {
@@ -26,6 +27,7 @@ const BOOK = (() => {
     leon: {
       // flip：設定画の上半身は画面の右を向いている。場面では右側に立つので、左右を反転して会話の相手（中央）を向かせる
       fig: 'chara/leon_figure.jpg', flip: true, name: '勇者レオン', names: ['レオン'], rank: 2, base: 'leon_calm',
+      expressions: { angry: 'angry', surprised: 'surprised', worried: 'worried', sad: 'worried', cry: 'worried', smile: 'smile', joy: 'smile' },
       face: {
         neutral: 'leon_calm', proud: 'leon_determined', angry: 'leon_angry', surprised: 'leon_surprised',
         worried: 'leon_troubled', sad: 'leon_faraway', cry: 'leon_weary', smile: 'leon_smile', joy: 'leon_relieved',
@@ -46,12 +48,31 @@ const BOOK = (() => {
   const SLOTS = { 1: ['C'], 2: ['L', 'R'], 3: ['L', 'C', 'R'] };
   const faceSrc = (who, expr) => `${A}face/${CHARS[who].face[expr] || CHARS[who].base}.jpg`;
   const speakerOf = (name = '') => Object.keys(CHARS).find((who) => CHARS[who].names.some((n) => name.includes(n))) || null;
-  const arch = (who) => `<img src="${A}${CHARS[who].fig}" alt=""${CHARS[who].flip ? ' class="flip"' : ''}>`;
+  const headSrc = (who, expression) => `${A}expr/${who}_${expression}.webp`;
+  const fullSrc = (who) => CHARS[who].observe?.img || CHARS[who].dialogue;
+  const expressive = (who, dialogue = false) => `<div class="sprite-art actor-${who}" data-actor="${who}" data-expression="neutral">
+    <img class="sprite-base${dialogue ? ' dialogue-sprite' : ''}" src="${A}${fullSrc(who)}" alt="${CHARS[who].name}の立ち絵">
+    <img class="sprite-head hidden" alt="" aria-hidden="true">
+  </div>`;
+  const arch = (who) => CHARS[who].expressions ? expressive(who) : `<img src="${A}${CHARS[who].fig}" alt=""${CHARS[who].flip ? ' class="flip"' : ''}>`;
+  // 頭の表情レイヤーだけ更新するので、体・姿勢・観察の当たり判定は変わらない。
+  function updateExpression(container, who, expr = 'neutral') {
+    const sprite = container?.querySelector(`.sprite-art[data-actor="${who}"]`);
+    if (!sprite) return;
+    const variant = CHARS[who].expressions?.[expr];
+    sprite.dataset.expression = variant || 'neutral';
+    const head = sprite.querySelector('.sprite-head');
+    if (!variant) { head.classList.add('hidden'); return; }
+    const src = headSrc(who, variant);
+    if (head.getAttribute('src') !== src) head.setAttribute('src', src);
+    head.classList.remove('hidden');
+  }
 
   // 先に読みこんでおく（切り替えのちらつきを防ぐ）
   const pre = new Set(Object.values(BG).map((b) => A + b.src));
   Object.keys(CHARS).forEach((who) => { pre.add(A + CHARS[who].fig); Object.keys(CHARS[who].face).concat('').forEach((e) => pre.add(faceSrc(who, e))); });
   Object.values(CHARS).forEach((c) => { if (c.observe) pre.add(A + c.observe.img); if (c.dialogue) pre.add(A + c.dialogue); });
+  Object.keys(CHARS).forEach(who => Object.values(CHARS[who].expressions || {}).forEach(e => pre.add(headSrc(who,e))));
   pre.forEach((src) => { new Image().src = src; });
 
   return {
@@ -68,8 +89,9 @@ const BOOK = (() => {
     // 応対用の透過立ち絵。設定画の額は導入・結末の場面に残す。
     dialogueFigure(who) {
       const c = CHARS[who];
-      return c.dialogue ? `<img class="dialogue-sprite" src="${A}${c.dialogue}" alt="${c.name}">` : this.figure(who);
+      return c.dialogue ? expressive(who, true) : this.figure(who);
     },
+    updateExpression,
     // 顔絵（文章の枠・HUD・扉）
     face(who, expr, cls = 'bk-face') { return `<img class="${cls}" src="${faceSrc(who, expr)}" alt="">`; },
     // 応対の画面：いま話している人（ほかの人は少し暗く）
@@ -86,7 +108,7 @@ const BOOK = (() => {
       const spots = Object.entries(o.spots).flatMap(([k, rects]) => rects.map(([x, y, w, h], i) =>
         `<button type="button" class="spot ${i === 0 ? 'lead' : ''} ${saw[k] ? 'done' : ''}" data-look="${k}" aria-label="${labels[k] || k}を調べる"
           style="left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}"></button>`)).join('');
-      return `<div class="obs-fig" style="aspect-ratio:${o.w} / ${o.h}"><img src="${A}${o.img}" alt="${CHARS[who].name}の全身">${spots}</div>`;
+      return `<div class="obs-fig" style="aspect-ratio:${o.w} / ${o.h}">${expressive(who)}${spots}</div>`;
     },
 
     // ---- 場面（導入・結末） ----
@@ -105,6 +127,7 @@ const BOOK = (() => {
         f.classList.toggle('away', !here.has(w));
         f.classList.toggle('speaking', here.has(w) && w === talker);
         f.classList.toggle('listening', here.has(w) && !!talker && w !== talker);
+        if (here.has(w)) updateExpression(f, w, here.get(w).expr);
       });
       faceEl.innerHTML = talker ? `<img src="${faceSrc(talker, (here.get(talker) || {}).expr)}" alt="">` : '';
     },

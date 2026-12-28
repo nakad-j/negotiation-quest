@@ -434,3 +434,40 @@ body.leon-story #stage { height: min(720px, 82vh); min-height: 540px; }
   body.leon-story #scene-box { overflow: visible; margin-bottom: 12px; }
   body.leon-story .story-choice { min-height: 50px; font-size: 15px; padding: 10px 12px; }
 }
+
+
+/* 表情差分：立ち絵の頭だけを着せ替える。体の位置と観察ボタンは固定。 */
+.sprite-art { position: relative; aspect-ratio: 2 / 3; pointer-events: none; }
+.sprite-art .sprite-base, .sprite-art .sprite-head {
+  position: absolute; display: block; width: 100%; height: 100%; inset: 0; object-fit: fill;
+  pointer-events: none; user-select: none; -webkit-user-drag: none; filter: none !important;
+}
+.sprite-art.actor-leon:not([data-expression="neutral"]) .sprite-base {
+  clip-path: polygon(0 10%, 32% 10%, 37% 11%, 41% 13%, 46% 14.4%, 54% 14.4%, 60% 13%, 64% 11%, 100% 10%, 100% 100%, 0 100%);
+}
+.sprite-art.actor-leon .sprite-head { inset: 0 auto auto 35.6%; width: 26.8%; height: 14.5%; }
+.sprite-art.actor-toto:not([data-expression="neutral"]) .sprite-base {
+  clip-path: polygon(0 40.5%, 27% 40%, 37% 39.5%, 48% 39%, 55% 40.5%, 68% 40.5%, 77% 40.5%, 100% 40.5%, 100% 100%, 0 100%);
+}
+.sprite-art.actor-toto .sprite-head { inset: .35% auto auto 4.5%; width: 88%; height: 41.8%; }
+.obs-fig .sprite-art { position: absolute; inset: 0; filter: drop-shadow(0 14px 16px #000c); transition: filter .35s; }
+body.painted[data-speaker="toto"] #visitor .sprite-art { filter: drop-shadow(0 14px 16px #000c) brightness(.82) saturate(.9); }
+body.painted #toto { container-type: size; }
+#toto .sprite-art { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: min(100cqw, calc(100cqh * 2 / 3)); filter: drop-shadow(0 7px 10px #0009); transition: filter .35s; }
+body.painted[data-speaker]:not([data-speaker="toto"]) #toto .sprite-art { filter: drop-shadow(0 7px 10px #0009) brightness(.88) saturate(.92); }
+/* 物語場面でも同じ表情差分を上半身の絵に表示する。額と人物位置はそのまま。 */
+#scene.painted .fig .sprite-art { position: absolute; left: 50%; top: 0; transform: translateX(-50%); width: 225%; height: auto; }
+#scene.painted .fig[data-who="toto"] .sprite-art { width: 115%; top: 0; }
+#scene.painted .fig .sprite-art img { object-position: center; object-fit: fill; }
+#scene.painted .fig.listening { filter: brightness(.82) saturate(.92); }
+
+body.painted #toto .sprite-art .sprite-base { object-fit: fill; filter: none !important; }
+body.painted #toto .sprite-art .sprite-head { filter: none !important; }
+#scene.painted .fig .sprite-art.actor-leon .sprite-head { width: 26.8%; height: 14.5%; }
+#scene.painted .fig .sprite-art.actor-toto .sprite-head { width: 88%; height: 41.8%; }
+
+/* ヒントは表情を隠さない位置に置く。 */
+body.observable.negotiating:not(.in-scene) #word-hint {
+  left: 10px; top: 8px; transform: none; width: max-content; max-width: 43%;
+  text-align: left; white-space: normal; line-height: 1.45;
+}

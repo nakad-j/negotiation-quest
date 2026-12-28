@@ -259,7 +259,7 @@ function renderLeon() {
   if (OBSERVE) renderFigure();
   else if (PAINT) { if (!$('#visitor .arch')) $('#visitor').innerHTML = BOOK.figure(VISITOR); }
   else $('#visitor').innerHTML = ART.leon(S.face);
-  if (PAINT) w.dataset.pose = S.face.pose;
+  if (PAINT) { w.dataset.pose = S.face.pose; BOOK.updateExpression($('#visitor'), VISITOR, S.face.expr); }
   $('#v-badges').innerHTML = OBSERVE ? '' : Object.entries(LOOKS).map(([k, l]) =>
     `<div class="badge ${S.saw[k] ? 'done' : ''}" data-look="${k}" style="left:${l.pos[0]}px;top:${l.pos[1]}px">${S.saw[k] ? '✓' : '🔍'} ${l.lbl}</div>`).join('');
 }
@@ -324,7 +324,11 @@ async function leonSay(r) {
   const b = $('#v-bubble');
   b.className = r.right ? 'right' : S.irr >= 3 ? 'hot' : S.open >= 3 ? 'soft' : '';
   b.innerHTML = (r.gest ? `<span class="gest">（${r.gest}）</span>` : '') + wordsToHtml(r.t);
-  if (PAINT) { b.insertAdjacentHTML('afterbegin', BOOK.face(VISITOR, S.face.expr)); b.dataset.name = BOOK.name(VISITOR); BOOK.focus(VISITOR); }
+  if (PAINT) {
+    b.insertAdjacentHTML('afterbegin', BOOK.face(VISITOR, S.face.expr)); b.dataset.name = BOOK.name(VISITOR); BOOK.focus(VISITOR);
+    const react = { angry: 'sweat', surprised: 'sweat', worried: 'worry', sad: 'worry', cry: 'worry', smile: 'smile', joy: 'smile', proud: 'resolve' };
+    BOOK.updateExpression($('#toto'), 'toto', react[S.face.expr] || 'neutral');
+  }
   TUT.mark();
   const w = $('#visitor-wrap'); w.classList.remove('bump', 'shake'); void w.offsetWidth; w.classList.add((r.irr || 0) > 0 ? 'shake' : 'bump');
   setTimeout(() => w.classList.remove('bump', 'shake'), 500);
@@ -334,7 +338,12 @@ async function leonSay(r) {
 async function totoSay(t, think = false) {
   const b = $('#toto-say'); b.className = think ? 'think' : ''; b.innerHTML = t;
   // 心の声（think）は、名札・顔絵なし（扉の向こうの声などもここに出るため）
-  if (PAINT) { b.dataset.name = think ? '' : BOOK.name('toto'); if (!think) { b.insertAdjacentHTML('afterbegin', BOOK.face('toto', 'neutral')); BOOK.focus('toto'); } }
+  if (PAINT) {
+    b.dataset.name = think ? '' : BOOK.name('toto');
+    const expr = S.irr >= 3 ? 'sweat' : /家族|妹|つら|怖|ごめん|心配/.test(t) ? 'worry' : think || /どうしたら|頼め|できる|約束/.test(t) ? 'resolve' : 'neutral';
+    BOOK.updateExpression($('#toto'), 'toto', expr);
+    if (!think) { b.insertAdjacentHTML('afterbegin', BOOK.face('toto', expr)); BOOK.focus('toto'); }
+  }
   await sleep(500 + t.length * 22);
 }
 let toastT;
