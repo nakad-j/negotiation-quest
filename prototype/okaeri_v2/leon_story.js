@@ -56,9 +56,10 @@ const LEON_STORY = (() => {
     const show = (beats) => scene(beats, { painted: true });
     const context = { warmth: r.warmth, focus: null, path: null, insights: [] };
     const opening = await show([
-      { bg: 'hall', caption: '第二幕　帰ってきた勇者', cast: [['toto', { expr: 'neutral' }]], speaker: '', text: '七日後。魔王城の呼び鈴が鳴った。あいかわらず、魔王様は昼寝中だ。' },
+      { bg: 'hall', beat: 10, caption: '第二幕　帰ってきた勇者', cast: [['toto', { expr: 'neutral' }]], speaker: '', text: '七日後。布の下の呼び鈴が、また鳴った。帳面では、とっくに「応対済」のはずだった。' },
       { cast: cast('sweat', 'worried'), speaker: '勇者レオン', text: '……俺だ。レオンだ。もう一度、話をしてもいいか？' },
       leon(r.line, 'worried'),
+      leon('明日が協会の名簿の締め日だ。名前だけ残したって、次の食費にはならない。今度は何とかしないと。', 'worried'),
       { ...toto('（前の話は、城の門を出たところで終わったと思っていた。でもレオンの生活は、その先も続いていた）', 'worry') },
       choice('勇者手当がなくなれば、来月の食費も怪しい。……今度は、どうしたらいいんだ。', [
         opt('listen', '「帰ってから、何があったの？」'),
@@ -76,9 +77,20 @@ const LEON_STORY = (() => {
       context.warmth--;
       await show([leon('また証を持っていって、また駄目だったら？ 今度はもう貸し鎧の代金だって払えない。', 'angry')]);
     }
-    const focus = await show([
-      { bg: 'hall', cast: cast('neutral', 'sad'), speaker: '勇者レオン', text: '妹から手紙が来てな。ほら。' },
+    await show([
+      { bg: 'hall', beat: 11, caption: '持ち帰れなかったもの', cast: cast('neutral', 'sad'), speaker: '勇者レオン', text: '妹から手紙が来てな。ほら。' },
       { cast: cast('worry', 'sad'), speaker: '妹の手紙', text: 'おにいちゃんへ。\n魔王、とってもこわかった？ パンはおかあさんと半分にしたよ。つぎは、おにいちゃんもいっしょに食べようね。' },
+      leon('……勇者になったら、家族を守れると思ってた。守れるどころか、俺が帰るのを待って、あいつらは食べるのを我慢してたんだ。', 'cry'),
+      leon('もういい。剣でも売って帰る。話を聞いてくれて、ありがとうな。', 'sad'),
+      { bg: 'gate', cast: [['leon', { expr: 'sad' }]], speaker: '', text: 'レオンは席を立った。まるで最初のときと同じように、城の門へ向かう。' },
+    ]);
+    await show([
+      { bg: 'hall', beat: 12, cast: [['toto', { expr: 'worry' }]], speaker: 'トト（あなた）', text: '（帳面の「応対済」って、何だったんだろう。あの人が門の外で困っていても、ぼくは今日の仕事が終わったと思っていた）' },
+      { cast: [['toto', { expr: 'worry' }]], speaker: 'トト（あなた）', text: '（また同じように帰ってもらえば、魔王様は起きない。……でも、それは本当に交渉係の仕事なのかな）' },
+      { cast: [['toto', { expr: 'resolve' }]], speaker: 'トト（あなた）', text: '（妹さんの手紙には、魔王を倒してなんて、一言も書いてなかった）' },
+    ]);
+    const focus = await show([
+      { bg: 'gate', beat: 13, cast: cast('resolve', 'surprised'), speaker: 'トト（あなた）', text: 'レオン、待って！ もう別の証を考えるのはやめよう。君が本当に守りたいものを、一緒に考えさせて。ぼくも、できない約束はしないから。' },
       choice('俺は勇者だから、家族を守らないといけない。……そう思ってたんだけどな。', [
         opt('home', '「家族と、一緒に暮らせることが大切なのかな」'),
         opt('name', '「妹に、誇れるお兄ちゃんでいたいんだね」'),
@@ -98,11 +110,11 @@ const LEON_STORY = (() => {
     }
     // 取引の条件を魔王に確かめる。眠りを守るというトト自身の利害も残す。
     await show([
-      { bg: 'hall', caption: '魔王様に相談', cast: [['garza2', { expr: 'sleepy' }], ['toto', { expr: 'worry' }, 'small']], speaker: '魔王ガルザ様', text: 'またあの勇者か……。戦いはせんぞ。だが、芝居は見物人が喜ぶし、北の村への荷物には使いが要る。' },
+      { bg: 'hall', beat: 14, caption: '魔王様に相談', cast: [['garza2', { expr: 'sleepy' }], ['toto', { expr: 'worry' }, 'small']], speaker: '魔王ガルザ様', text: 'またあの勇者か……。戦いはせんぞ。だが、芝居は見物人が喜ぶし、北の村への荷物には使いが要る。' },
       { cast: [['garza2', { expr: 'calm' }], ['toto', { expr: 'resolve' }, 'small']], speaker: '魔王ガルザ様', text: '働いた者には給金を出す。できることを本人と決めてこい。ただし、芝居なら芝居と書け。面倒な嘘はごめんじゃ。' },
     ]);
     const proposal = await show([
-      { bg: 'hall', caption: 'もう一つの交渉', cast: cast('resolve', 'worried'), speaker: 'トト（あなた）', text: '魔王様も君も、もう戦う必要がない方法を考えたい。' },
+      { bg: 'hall', caption: 'もう一つの交渉', cast: cast('resolve', 'worried'), speaker: 'トト（あなた）', text: '戦いも、勇者だと証明することも抜きにして。城にとっても、君の家族にとっても、続けられる約束を考えたい。' },
       choice('……俺に、何ができるんだろう。', [
         opt('stage', '城で勇者役をする。給金と帰省日を決め、芝居だと公表する。'),
         opt('courier', '村への使いをする。知っている道を生かし、仕事量と報酬を決める。'),
@@ -149,9 +161,9 @@ const LEON_STORY = (() => {
     const end = ENDINGS[context.path];
     await show(end.beats);
     await show([
-      { bg: 'hall', caption: '魔王城の昼さがり', cast: [['garza2', { expr: 'asleep' }], ['toto', { expr: 'smile' }, 'small']], speaker: 'トト（あなた）',
-        text: '魔王様は、今日も昼寝をしている。\nレオンは、もう魔王を倒すためにこの門を叩かなくていい。' },
-      { cast: [['toto', { expr: 'smile' }]], speaker: 'トト（あなた）', text: 'おかえりください、勇者様。\n……今度は、あなた自身の家へ。' },
+      { bg: 'hall', beat: 15, caption: '魔王城の昼さがり', cast: [['garza2', { expr: 'asleep' }], ['toto', { expr: 'smile' }, 'small']], speaker: 'トト（あなた）',
+        text: '魔王様は、今日も昼寝をしている。\nトトは帳面の「応対済」を消し、「レオン様　自分で帰る道を選んだ」と書いた。' },
+      { cast: [['toto', { expr: 'smile' }]], speaker: 'トト（あなた）', text: '机の呼び鈴から、布を外した。もう、音が鳴るのは怖くない。\nおかえりください、勇者様。……今度は、あなた自身の家へ。' },
       { bg: 'gate', caption: 'レオン編　完', cast: [], speaker: '', text: '勇者の物語は、戦うことだけで終わらなくてもいい。' },
     ]);
     return { title: end.title, text: end.text, note: r.note, insights: context.insights, path: context.path };

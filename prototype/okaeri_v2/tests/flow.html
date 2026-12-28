@@ -170,7 +170,9 @@ async function playRun(w, h, label) {
     for (const first of Object.keys(LD.returns)) {
       for (const target of ['stage','courier','independent']) {
         const picks = ['listen','home',target,'terms'];
+        const dramaticBeats = [];
         const outcome = await LD.play(first, async beats => {
+          dramaticBeats.push(...beats.map(b=>b.beat).filter(Boolean));
           const options = beats.find(b => b.options)?.options;
           if (!options) return;
           const chosen = picks.shift();
@@ -178,6 +180,7 @@ async function playRun(w, h, label) {
           return chosen;
         });
         log(outcome.path === target && !!outcome.note && !!outcome.text, `物語分岐: ${first} → ${target}`);
+        log(dramaticBeats.join(',') === '10,11,12,13,14,15', `STC: ${first} → ${target} は危機・内省・決着の順を守る`);
       }
     }
     for (const target of ['stage','courier']) {

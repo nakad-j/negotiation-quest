@@ -408,7 +408,14 @@ async function finish(id) {
   $('#v-bubble').classList.add('hidden'); $('#toto-say').classList.add('hidden'); $('#word-hint').classList.add('hidden');
   await sleep(600);
   await playScene([{ bg: o.bg, caption: o.title, cast: o.cast, speaker: '', text: o.text }, { cast: [['leon', S.face]], speaker: 'レオン', text: o.last }], { painted: true });
-  // 初回の合意・決裂は中間結果。レオンの再訪と後日談を経て初めて体験版を終える。
+  // Beat 9: 初回の合意・決裂は仮の勝利／敗北。レオンの生活はまだ解決していない。
+  await playScene([
+    { bg: 'hall', beat: 9, cast: [['toto', { expr: ['fight', 'storm', 'sad'].includes(id) ? 'worry' : 'smile' }]], speaker: 'トト（あなた）',
+      text: ['fight', 'storm', 'sad'].includes(id)
+        ? '（うまくいかなかった。でも、もうレオンはいない。これで、今日の応対はおしまいだ）'
+        : '（帰ってくれた！　魔王様も、これで一安心だ。ぼくにも、交渉係ができたんだ）' },
+    { cast: [['toto', { expr: 'neutral' }]], speaker: '', text: 'トトは帳面に「レオン様　応対済」と書いた。呼び鈴に、そっと布をかぶせた。' },
+  ], { painted: true });
   document.body.classList.add('leon-story');
   $('#talk').classList.add('hidden');
   window.scrollTo(0, 0);
@@ -565,16 +572,20 @@ const LEON_FIRST = '魔王はどこだ！ 勇者レオン、魔王に{duel|一�
 // 最初の訪問者：レオンが来て、トトと短くあいさつする（ここではまだ、選ぶことも調べることもない。終わると、そのまま応対の画面へ）
 // 事情（証・協会・家族…）は明かさない。わけがありそうだ、とだけ。
 const LEON_ARRIVES = [
-  { bg: 'hall', caption: '最初のお客さま', cast: [['toto', { expr: 'neutral' }]], speaker: 'トト（あなた）',
-    text: '（カラン、と呼び鈴。……立派な鎧を着た勇者だ）' },
+  { bg: 'hall', beat: 4, caption: '最初のお客さま', cast: [['toto', { expr: 'neutral' }]], speaker: 'トト（あなた）',
+    text: '（コトン。布の下で、呼び鈴が鳴った。……立派な鎧を着た勇者だ）' },
   { cast: [['toto', { expr: 'sweat' }], ['leon', { expr: 'neutral' }]], speaker: '勇者レオン',
     text: '勇者レオンだ。\n……魔王の城というのは、ここで合っているか。' },
   { cast: [['toto', { expr: 'neutral' }], ['leon', { expr: 'neutral' }]], speaker: 'トト（あなた）',
     text: 'は、はい。ようこそ、魔王城へ。\nぼくはトト。お客さまのお話をうかがう、交渉係です。' },
   { cast: [['toto', { expr: 'worry' }], ['leon', { expr: 'proud' }]], speaker: '勇者レオン',
     text: '交渉係……？\n悪いが、用があるのは魔王だ。わけあって、どうしても会わなければならない。' },
-  { cast: [['toto', { expr: 'resolve' }], ['leon', { expr: 'proud' }]], speaker: 'トト（あなた）',
-    text: '（わけ、か……。魔王様を起こさずに、納得して帰ってもらうには）\n（まずは、この人のことを、よく見てみよう）' },
+  { cast: [['toto', { expr: 'worry' }], ['leon', { expr: 'proud' }]], beat: 5, speaker: 'トト（あなた）',
+    text: '（魔王様に通せば怒られる。お帰りくださいと言ったら、この人が怒るかも。……どうしよう）' },
+  { cast: [['toto', { expr: 'resolve' }], ['leon', { expr: 'proud' }]], beat: 6, speaker: 'トト（あなた）',
+    text: '（どっちも怖いけど、逃げてばかりじゃ何も始まらない）\n（まずは、この人のことを、よく見てみよう）' },
+  { cast: [['toto', { expr: 'neutral' }], ['leon', { expr: 'worried' }]], beat: 7, speaker: '',
+    text: 'レオンは一瞬、懐のあたりを気にした。それから、何もなかったように胸を張り直した。' },
 ];
 
 // ---------------- 開始 ----------------
@@ -587,8 +598,12 @@ async function start() {
   render();
   await playScene([
     // 導入：なぜトトが客と話すのか（魔王様は眠りたい／追い返すのではなく、納得して帰ってもらう）
-    { bg: 'hall', caption: '魔王城の昼さがり', cast: [['garza2', { expr: 'tired' }], ['toto', { expr: 'neutral' }, 'small']], speaker: '魔王ガルザ様',
-      text: 'トトよ。最近、勇者どもが次から次へと城に押しかけてくる……。\nそのたびに起こされて、腰も痛い。わしは眠い。実に眠いのだ。' },
+    { bg: 'hall', beat: 1, caption: '魔王城の昼さがり', cast: [['toto', { expr: 'worry' }]], speaker: 'トト（あなた）',
+      text: '（今日は、誰も怒らない一日になればいいな）\nトトは眠っている魔王様を起こさないよう、机の呼び鈴に布をかぶせた。' },
+    { cast: [['garza2', { expr: 'tired' }], ['toto', { expr: 'neutral' }, 'small']], beat: 2, speaker: '魔王ガルザ様',
+      text: 'トトよ、門を閉めるのは簡単じゃ。だが、帰った者がまたここへ来るようでは、何も終わっとらんぞ。' },
+    { cast: [['garza2', { expr: 'tired' }], ['toto', { expr: 'neutral' }, 'small']], beat: 3, speaker: '魔王ガルザ様',
+      text: '最近、勇者どもが次から次へと城に押しかけてくる……。\nそのたびに起こされて、腰も痛い。わしは眠い。実に眠いのだ。' },
     { cast: [['garza2', { expr: 'grumpy' }], ['toto', { expr: 'neutral' }, 'small']], speaker: '魔王ガルザ様',
       text: 'これからは、勇者が来ても、わしのところへ通すな。\nお前が話を聞き、交渉して、納得させて帰らせるのだ。' },
     { cast: [['garza2', { expr: 'grumpy' }], ['toto', { expr: 'sweat' }, 'small']], speaker: 'トト（あなた）',
@@ -598,11 +613,11 @@ async function start() {
     { cast: [['garza2', { expr: 'tired' }], ['toto', { expr: 'neutral' }, 'small']], speaker: '魔王ガルザ様',
       text: 'わしを眠らせておくこと。それがお前の仕事だ。\n……では、頼んだぞ。…………すやぁ。' },
     { cast: [['toto', { expr: 'resolve' }]], speaker: 'トト（あなた）',
-      text: '……よし。お話をよく聞いて、\n気持ちよく、おかえりいただこう。' },
+      text: '（帳面に「応対済」が並べば、魔王様も満足してくれるよね）\n……よし。気持ちよく、おかえりいただこう。' },
   ], { painted: true });
   // 最初のお客さま：レオンの到着と、短いあいさつ
   await playScene(LEON_ARRIVES, { painted: true });
-  // 応対の画面：レオンの第一声から。調べる場所（全身の絵）は、この時から話しながら押せる
+  // Beat 8 (Fun and Games): レオンの第一声から本編の交渉。調べる場所（全身の絵）は、この時から話しながら押せる
   S.busy = true; S.met = true; render();
   await leonSay({ t: LEON_FIRST });
   S.busy = false; render();
