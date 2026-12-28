@@ -60,7 +60,11 @@ function figureChecks(g, label) {
 }
 
 async function tutorialRun(w, h, label) {
-  const g = await open(w, h, '&tutorial');
+  const g = await open(w, h, '');
+  log(!!q(g, '#start-tutorial') && !!q(g, '#start-play') && q(g, '#app').classList.contains('hidden'), `${label}: 通常URLのタイトルで手引きの有無を選べる`);
+  log(g.doc.documentElement.scrollWidth <= g.doc.documentElement.clientWidth, `${label}: タイトルで横スクロールなし`);
+  q(g, '#start-tutorial').click();
+  log(g.win.eval('TUT.active') && q(g, '#start-menu').classList.contains('hidden'), `${label}: チュートリアルを同じページで開始`);
   await throughIntro(g);
   log(q(g, '#v-bubble').textContent.includes('一騎打ち'), `${label}/手引き: レオンの第一声`);
   log(!!q(g, '#visitor .spot') && !q(g, '#observe'), `${label}/手引き: 別の観察の画面はなく、会話の画面に調べる場所がある`);
@@ -83,6 +87,9 @@ async function tutorialRun(w, h, label) {
 async function playRun(w, h, label) {
   try { localStorage.setItem('okaeri_v2.tutorialDone', '1'); } catch (e) { /* */ }
   const g = await open(w, h, '');
+  log(!!q(g, '#start-play') && q(g, '#app').classList.contains('hidden'), `${label}: クリア済みでもタイトルの選択肢がある`);
+  q(g, '#start-play').click();
+  log(!g.win.eval('TUT.active') && q(g, '#start-menu').classList.contains('hidden'), `${label}: 手引きなしで同じページを開始`);
   await throughIntro(g);
   figureChecks(g, label);
   const line = q(g, '#v-bubble').textContent;
@@ -118,6 +125,11 @@ async function playRun(w, h, label) {
   const rep = await until(() => q(g, '#report'));
   log(!!rep && !!q(g, '#again'), `${label}: 結果の画面（${rep ? q(g, '#report h1').textContent : '-'}）`);
   log(g.errs.length === 0, `${label}: エラーなし ${g.errs.join(' / ')}`);
+  if (label === 'mobile' && rep) {
+    q(g, '#again').click();
+    await until(() => g.f.contentDocument.querySelector('#start-menu') && !g.f.contentDocument.querySelector('#start-menu').classList.contains('hidden'));
+    log(!g.f.contentDocument.querySelector('#start-menu').classList.contains('hidden'), `${label}: 結末からタイトルに戻り、再選択できる`);
+  }
   g.f.remove();
 }
 
@@ -126,6 +138,9 @@ async function playRun(w, h, label) {
   try {
     await tutorialRun(1280, 800, 'desktop');
     await tutorialRun(390, 844, 'mobile');
+    const legacy = await open(390, 844, '&tutorial');
+    log(legacy.win.eval('TUT.active') && legacy.doc.querySelector('#start-menu').classList.contains('hidden'), '旧チュートリアルURLからも始まる');
+    legacy.f.remove();
     await playRun(1280, 800, 'desktop');
     await playRun(390, 844, 'mobile');
     await playRun(320, 568, 'mobile-small');

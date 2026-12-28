@@ -7,12 +7,10 @@
 // ・制限は見た目だけではない。game.js のクリック処理が TUT.allow() に聞き、だめなら何もしない。
 //   お知らせが開いているあいだは、すべて断る（さらに #app を inert にして、フォーカスも届かないようにする）。
 // ・使うのはふつうの遊びと同じ処理（look / turn）。ルールやせりふは変えない。
-// ・一度終えると localStorage に記録し、次（「もう一度」を含む）からは出さない。?tutorial で、もう一度出せる。
+// ・毎回タイトル画面で手引きの有無を選べる。旧 ?tutorial リンクも引き続き使える。
 const TUT = (() => {
   const KEY = 'okaeri_v2.tutorialDone';
-  let saved = false;
-  try { saved = localStorage.getItem(KEY) === '1'; } catch (e) { /* 保存できない環境では、毎回出す */ }
-  let active = new URLSearchParams(location.search).has('tutorial') || !saved;
+  let active = false;
   // intro（導入の場面）→ modal → inspect → wait → modal → word → wait → modal → reply → wait → modal → completed
   let step = active ? 'intro' : 'completed';
   let wordKey = null, accepted = null, modal = null, readyAt = 0;
@@ -143,7 +141,7 @@ const TUT = (() => {
     get step() { return step; },
     get modalOpen() { return !!modal; },
     // ページを開いたとき：導入の場面のあいだから、ふつうの手引き（下線のヒント）を隠しておく
-    init() { if (active) document.body.classList.add('tut'); },
+    init(enabled) { active = !!enabled; step = active ? 'intro' : 'completed'; document.body.classList.toggle('tut', active); },
     // 導入の場面のあと（game.js の start から）。勇者の第一声のあと、
     // 少しおいて最初のお知らせ（そのあいだも step は intro なので、何も押せない）
     begin() { if (active && step === 'intro') setTimeout(() => { if (step === 'intro') openModal('inspect'); }, FIRST_MS * Math.max(speed(), 0.3)); },
@@ -172,4 +170,3 @@ const TUT = (() => {
     },
   };
 })();
-TUT.init();

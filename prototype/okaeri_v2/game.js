@@ -438,12 +438,16 @@ function report(id, o, before) {
       <div class="rp-box" style="background:#f3ead2;color:#3a2a1a"><h3 style="color:#7a3a10">トトのメモ</h3><ul id="memo-list" style="list-style:none;padding:0;margin:0;line-height:26px">${memo}</ul></div>
     </div>
     <div class="ref"><h3>トトの気づき</h3>${reflections().map((x) => `・${x}`).join('<br>')}</div>
-    <div style="margin-top:14px;display:flex;gap:12px;align-items:center"><button class="go" id="again" style="padding:10px 22px">もう一度、レオンと話す</button>
+    <div style="margin-top:14px;display:flex;gap:12px;align-items:center"><button class="go" id="again" style="padding:10px 22px">タイトルへ戻る</button>
     <span style="opacity:.6;font-size:13px">話し方を変えると、レオンの話すことも、結末も変わる。</span></div>`;
   $('#stage').appendChild(el);
   $('#stage').style.height = '700px';
   $('#talk').classList.add('hidden');
-  $('#again').onclick = () => location.reload();
+  $('#again').onclick = () => {
+    const url = new URL(location.href);
+    url.searchParams.delete('tutorial');
+    location.href = url.href;
+  };
 }
 
 // ---------------- 場面 ----------------
@@ -582,4 +586,18 @@ async function start() {
   S.busy = false; render();
   TUT.begin(); // はじめての人には、1手ずつの手引き（tutorial.js）
 }
-start();
+// タイトルで手引きの有無を選ぶ。どちらも同じ物語・交渉画面につながる。
+let started = false;
+function launch(withTutorial) {
+  if (started) return;
+  started = true;
+  TUT.init(withTutorial);
+  $('#start-menu').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  window.scrollTo(0, 0);
+  start();
+}
+$('#start-tutorial').addEventListener('click', () => launch(true));
+$('#start-play').addEventListener('click', () => launch(false));
+// 従来の共有リンクは引き続き直接チュートリアルを開始。
+if (new URLSearchParams(location.search).has('tutorial')) launch(true);

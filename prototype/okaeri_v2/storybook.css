@@ -386,3 +386,29 @@ body.observable.negotiating:not(.in-scene) #word-hint {
   /* 札の当たり判定は絵の位置を保ったまま、指で押せる幅を確保する。 */
   body.observable.negotiating .spot[data-look="armor"] { min-width: 22px; }
 }
+
+
+/* ---------- タイトル画面：同じ入口から手引きの有無を選ぶ ---------- */
+#start-menu {
+  min-height: 100vh; min-height: 100svh; display: grid; place-items: center;
+  max-width: 1200px; margin: 0 auto; padding: 24px 16px;
+  background: linear-gradient(#24182988, #140f1be8), url("assets/bg/castle_exterior.jpg") center / cover no-repeat;
+}
+.menu-card {
+  width: min(100%, 460px); padding: clamp(20px, 6vw, 38px);
+  color: #f8e6b8; text-align: center; border: 1.5px solid #d5b16b; border-radius: 12px;
+  background: #24162be8; box-shadow: 0 0 0 4px #1b101f99, 0 12px 40px #000a;
+}
+.menu-kicker { margin: 0 0 12px; color: #e6c98c; font: 16px var(--book-serif); letter-spacing: .12em; }
+#menu-title { margin: 0; font: bold clamp(30px, 8vw, 48px)/1.22 var(--book-serif); text-shadow: 0 2px 5px #000; }
+.menu-subtitle { margin: 16px 0 24px; font-size: 15px; color: #e4d4c8; }
+.menu-actions { display: grid; gap: 12px; }
+.menu-actions button {
+  border: 1.5px solid #d5b16b; border-radius: 8px; min-height: 64px; padding: 12px 8px;
+  background: #e4cc97; color: #351f31; font-weight: bold; font-size: 16px;
+  line-height: 1.45; cursor: pointer; box-shadow: 0 3px 0 #120b1699;
+}
+.menu-actions button small { display: block; font-size: 13px; font-weight: normal; margin-top: 3px; }
+.menu-actions #start-play { background: #422d4b; color: #fff0d0; }
+.menu-actions button:hover { filter: brightness(1.1); }
+.menu-actions button:focus-visible { outline: 3px solid #fff0c2; outline-offset: 3px; }
