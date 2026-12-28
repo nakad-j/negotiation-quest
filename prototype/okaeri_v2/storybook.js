@@ -48,31 +48,28 @@ const BOOK = (() => {
   const SLOTS = { 1: ['C'], 2: ['L', 'R'], 3: ['L', 'C', 'R'] };
   const faceSrc = (who, expr) => `${A}face/${CHARS[who].face[expr] || CHARS[who].base}.jpg`;
   const speakerOf = (name = '') => Object.keys(CHARS).find((who) => CHARS[who].names.some((n) => name.includes(n))) || null;
-  const headSrc = (who, expression) => `${A}expr/${who}_${expression}.webp?v=matte1`;
+  const variantSrc = (who, expression) => `${A}expr/${who}_${expression}.webp?v=whole1`;
   const fullSrc = (who) => CHARS[who].observe?.img || CHARS[who].dialogue;
   const expressive = (who, dialogue = false) => `<div class="sprite-art actor-${who}" data-actor="${who}" data-expression="neutral">
     <img class="sprite-base${dialogue ? ' dialogue-sprite' : ''}" src="${A}${fullSrc(who)}" alt="${CHARS[who].name}の立ち絵">
-    <img class="sprite-head hidden" alt="" aria-hidden="true">
   </div>`;
   const arch = (who) => CHARS[who].expressions ? expressive(who) : `<img src="${A}${CHARS[who].fig}" alt=""${CHARS[who].flip ? ' class="flip"' : ''}>`;
-  // 頭の表情レイヤーだけ更新するので、体・姿勢・観察の当たり判定は変わらない。
+  // 連続した一枚絵を差し替える。首や頭の切り貼りをせず、全身の座標と観察の当たり判定を固定。
   function updateExpression(container, who, expr = 'neutral') {
     const sprite = container?.querySelector(`.sprite-art[data-actor="${who}"]`);
     if (!sprite) return;
     const variant = CHARS[who].expressions?.[expr];
     sprite.dataset.expression = variant || 'neutral';
-    const head = sprite.querySelector('.sprite-head');
-    if (!variant) { head.classList.add('hidden'); return; }
-    const src = headSrc(who, variant);
-    if (head.getAttribute('src') !== src) head.setAttribute('src', src);
-    head.classList.remove('hidden');
+    const img = sprite.querySelector('.sprite-base');
+    const src = variant ? variantSrc(who, variant) : A + fullSrc(who);
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
   }
 
   // 先に読みこんでおく（切り替えのちらつきを防ぐ）
   const pre = new Set(Object.values(BG).map((b) => A + b.src));
   Object.keys(CHARS).forEach((who) => { pre.add(A + CHARS[who].fig); Object.keys(CHARS[who].face).concat('').forEach((e) => pre.add(faceSrc(who, e))); });
   Object.values(CHARS).forEach((c) => { if (c.observe) pre.add(A + c.observe.img); if (c.dialogue) pre.add(A + c.dialogue); });
-  Object.keys(CHARS).forEach(who => Object.values(CHARS[who].expressions || {}).forEach(e => pre.add(headSrc(who,e))));
+  Object.keys(CHARS).forEach(who => Object.values(CHARS[who].expressions || {}).forEach(e => pre.add(variantSrc(who,e))));
   pre.forEach((src) => { new Image().src = src; });
 
   return {

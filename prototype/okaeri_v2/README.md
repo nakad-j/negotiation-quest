@@ -49,4 +49,4 @@ cd prototype/okaeri_v2 && python3 -m http.server 8765
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --virtual-time-budget=120000 --dump-dom http://127.0.0.1:8765/tests/flow.html | grep -o 'id="result">[A-Z]*'
 ```
 
-表情差分の素材と対応は `assets/expr/README.md` を参照。新規画像は元の体を保持したまま頭部レイヤーとして表示する。
+表情差分の素材と対応は `assets/expr/README.md` を参照。表情ごとに全身の一枚絵へ差し替える。頭部の切り貼りはしない。

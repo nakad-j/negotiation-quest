@@ -51,7 +51,7 @@ function figureChecks(g, label) {
   // 調べる場所：すべて舞台の中にあり、押したときに一番上にあるのがその場所（ほかの物にふさがれていない）
   const keys = [...new Set($$(g, '#visitor .spot').map((s) => s.dataset.look))];
   log(keys.length === 4, `${label}: 調べる場所が4つ（${keys.join(',')}）`);
-  log(!!q(g, '#visitor .sprite-art') && !!q(g, '#toto .sprite-art'), `${label}: メイン画面に立ち絵の表情レイヤーがある`);
+  log(!!q(g, '#visitor .sprite-art') && !!q(g, '#toto .sprite-art'), `${label}: メイン画面に全身の表情立ち絵がある`);
   for (const el of $$(g, '#visitor .spot.lead')) {
     const b = el.getBoundingClientRect(); const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const inside = cx > stage.left && cx < stage.right && cy > stage.top && cy < stage.bottom;
@@ -100,19 +100,20 @@ async function playRun(w, h, label) {
   const sources = new Set();
   for (const expr of ['angry','surprised','worried','smile']) {
     S(g).face.expr = expr; g.win.eval('renderLeon()');
-    const head = q(g, '#visitor .sprite-head');
+    const head = q(g, '#visitor .sprite-base');
     await until(() => head.complete && head.naturalWidth > 0);
     sources.add(head.getAttribute('src'));
-    log(!head.classList.contains('hidden') && head.naturalWidth > 0, `${label}: レオンのメイン表情 ${expr}`);
+    log(head.complete && head.naturalWidth > 0 && head.naturalWidth * 3 === head.naturalHeight * 2 && g.win.getComputedStyle(head).clipPath === 'none', `${label}: レオンのメイン表情 ${expr}`);
   }
-  log(sources.size === 4, `${label}: レオンの表情が異なる画像に切り替わる`);
+  log(sources.size === 4, `${label}: レオンの表情が異なる全身画像に切り替わる`);
+  log($$(g, '.sprite-head').length === 0, `${label}: 頭部の切り貼りレイヤーがない`);
   const nextRect = q(g, '.spot[data-look="hands"]').getBoundingClientRect();
   log(Math.abs(spotRect.left-nextRect.left)<1 && Math.abs(spotRect.top-nextRect.top)<1, `${label}: 表情差分で観察ボタンが動かない`);
   for (const expr of ['worry','sweat','resolve','smile']) {
     g.win.eval('BOOK').updateExpression(q(g, '#toto'), 'toto', expr);
-    const head = q(g, '#toto .sprite-head');
+    const head = q(g, '#toto .sprite-base');
     await until(() => head.complete && head.naturalWidth > 0);
-    log(!head.classList.contains('hidden') && head.naturalWidth > 0, `${label}: トトのメイン表情 ${expr}`);
+    log(head.complete && head.naturalWidth > 0 && head.naturalWidth * 3 === head.naturalHeight * 2 && g.win.getComputedStyle(head).clipPath === 'none', `${label}: トトのメイン表情 ${expr}`);
   }
   S(g).face.expr = initialExpr; g.win.eval('renderLeon()');
   g.win.eval('BOOK').updateExpression(q(g, '#toto'), 'toto', 'neutral');
