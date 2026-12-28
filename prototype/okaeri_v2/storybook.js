@@ -48,7 +48,7 @@ const BOOK = (() => {
   const SLOTS = { 1: ['C'], 2: ['L', 'R'], 3: ['L', 'C', 'R'] };
   const faceSrc = (who, expr) => `${A}face/${CHARS[who].face[expr] || CHARS[who].base}.jpg`;
   const speakerOf = (name = '') => Object.keys(CHARS).find((who) => CHARS[who].names.some((n) => name.includes(n))) || null;
-  const headSrc = (who, expression) => `${A}expr/${who}_${expression}.webp`;
+  const headSrc = (who, expression) => `${A}expr/${who}_${expression}.webp?v=matte1`;
   const fullSrc = (who) => CHARS[who].observe?.img || CHARS[who].dialogue;
   const expressive = (who, dialogue = false) => `<div class="sprite-art actor-${who}" data-actor="${who}" data-expression="neutral">
     <img class="sprite-base${dialogue ? ' dialogue-sprite' : ''}" src="${A}${fullSrc(who)}" alt="${CHARS[who].name}の立ち絵">
