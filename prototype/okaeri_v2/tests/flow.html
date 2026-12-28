@@ -121,8 +121,29 @@ async function playRun(w, h, label) {
     await until(() => !S(g).busy || S(g).over);
   }
   log(S(g).over, `${label}: 結末までたどりつく（${S(g).turn} 回）`);
-  for (let i = 0; i < 5 && !q(g, '#report'); i++) { q(g, '.next-btn')?.click(); await wait(200); }
+  // 第二幕も実際に進み、各幅で異なる最終結末を選ぶ。
+  const path = label === 'desktop' ? 'stage' : label === 'mobile' ? 'courier' : 'independent';
+  const preferred = ['listen', 'home', path, 'terms'];
+  let chapter2 = false, choices = 0, lastChoicesVisible = true;
+  for (let i = 0; i < 100 && !q(g, '#report'); i++) {
+    if (g.doc.body.classList.contains('leon-story')) chapter2 = true;
+    const buttons = $$(g, '.story-choice');
+    if (buttons.length) {
+      choices++;
+      lastChoicesVisible = lastChoicesVisible && buttons.every(b => {
+        const r = b.getBoundingClientRect(), stage = q(g, '#stage').getBoundingClientRect();
+        return r.width > 150 && r.height >= 44 && r.left >= stage.left - 1 && r.right <= stage.right + 1 && r.bottom <= stage.bottom + 1;
+      });
+      const value = preferred.find(v => buttons.some(b => b.dataset.choice === v));
+      (buttons.find(b => b.dataset.choice === value) || buttons[0]).click();
+    } else q(g, '.next-btn')?.click();
+    await wait(150);
+  }
+  log(chapter2 && choices >= 3, `${label}: 初回結果から第二幕の会話・選択へ続く`);
+  log(lastChoicesVisible, `${label}: 第二幕の選択肢が舞台からはみ出さない`);
   const rep = await until(() => q(g, '#report'));
+  const titles = {stage:'勇者と呼ばれる仕事',courier:'帰る道が仕事になった',independent:'名前は、自分で決める'};
+  log(q(g, '#report h1')?.textContent === titles[path] && !!q(g, '.chapter-complete'), `${label}: レオン編が選んだ結末で完結`);
   log(!!rep && !!q(g, '#again'), `${label}: 結果の画面（${rep ? q(g, '#report h1').textContent : '-'}）`);
   log(g.errs.length === 0, `${label}: エラーなし ${g.errs.join(' / ')}`);
   if (label === 'mobile' && rep) {
@@ -144,6 +165,27 @@ async function playRun(w, h, label) {
     await playRun(1280, 800, 'desktop');
     await playRun(390, 844, 'mobile');
     await playRun(320, 568, 'mobile-small');
+    const story = await open(390,844,'');
+    const LD = story.win.eval('LEON_STORY');
+    for (const first of Object.keys(LD.returns)) {
+      for (const target of ['stage','courier','independent']) {
+        const picks = ['listen','home',target,'terms'];
+        const outcome = await LD.play(first, async beats => {
+          const options = beats.find(b => b.options)?.options;
+          if (!options) return;
+          const chosen = picks.shift();
+          if (!options.some(o => o.value === chosen)) throw new Error('invalid story choice ' + chosen);
+          return chosen;
+        });
+        log(outcome.path === target && !!outcome.note && !!outcome.text, `物語分岐: ${first} → ${target}`);
+      }
+    }
+    for (const target of ['stage','courier']) {
+      const picks = ['solve','money',target,'push'];
+      const outcome = await LD.play('cert', async beats => beats.some(b=>b.options) ? picks.shift() : undefined);
+      log(outcome.path === 'independent', `物語分岐: 条件を急ぐと ${target} は成立しない`);
+    }
+    story.f.remove();
   } catch (e) { log(false, 'exception: ' + e.message); }
   try { if (saved === null) localStorage.removeItem('okaeri_v2.tutorialDone'); else localStorage.setItem('okaeri_v2.tutorialDone', saved); } catch (e) { /* */ }
   document.querySelector('#result').textContent = failed ? `FAIL (${failed})` : 'PASS';

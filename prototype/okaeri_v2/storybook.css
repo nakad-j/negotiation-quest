@@ -412,3 +412,25 @@ body.observable.negotiating:not(.in-scene) #word-hint {
 .menu-actions #start-play { background: #422d4b; color: #fff0d0; }
 .menu-actions button:hover { filter: brightness(1.1); }
 .menu-actions button:focus-visible { outline: 3px solid #fff0c2; outline-offset: 3px; }
+
+
+/* 第二幕：既存の絵本の場面に、複数の交渉の返事を置く */
+body.leon-story #stage { height: min(720px, 82vh); min-height: 540px; }
+#scene-choices.branch-choices { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+.story-choice {
+  width: 100%; text-align: left; min-height: 48px; padding: 10px 14px;
+  background: linear-gradient(var(--plum), var(--plum-2)); color: #f8e6b8;
+  border: 1.5px solid var(--gold); border-radius: 8px; font-size: 16px; line-height: 1.5; cursor: pointer;
+}
+.story-choice:hover { filter: brightness(1.25); }
+.story-choice:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.chapter-complete { color: #d7b974; font-weight: bold; letter-spacing: .14em; }
+@media (max-width: 820px) {
+  body.leon-story #stage { min-height: 0; display: block; }
+  body.leon-story #scene { position: relative; display: flex; min-height: 0; }
+  body.leon-story #scene.painted #scene-cast { flex: none; min-height: 0; height: clamp(240px, 38svh, 340px); }
+  body.leon-story #scene.painted #scene-box { min-width: 0; }
+  body.leon-story #scene.painted #scene-choices.branch-choices { grid-column: 1 / -1; }
+  body.leon-story #scene-box { overflow: visible; margin-bottom: 12px; }
+  body.leon-story .story-choice { min-height: 50px; font-size: 15px; padding: 10px 12px; }
+}

@@ -377,7 +377,7 @@ async function storm() {
 // ---------------- 結末 ----------------
 const OUTCOMES = {
   job: { title: '勇者、就職する', eff: { rep: 2 }, cast: [['leon', { expr: 'joy', pose: 'point' }], ['toto', { expr: 'smile' }, 'small']], bg: 'hall',
-    text: 'レオンは「勇者体験の城」の勇者役として雇われた。\n毎日、見物客の前で派手に戦い、派手に負ける。書状には魔王様の字で「勇者レオン、当城にて見事な戦いぶり」。\n給金は、ぜんぶ家族へ。',
+    text: 'レオンは「勇者体験の城」の勇者役として働く約束をした。\n見物客の前で派手に戦い、派手に負ける。書状には魔王様の字で「勇者レオン、当城にて見事な戦いぶり」。\n家族に知らせるため、レオンは一度、村へ帰った。',
     last: '「妹に手紙を書くよ。おにいちゃんは、魔王城で勇者をやってるって」' },
   show: { title: '華々しい（芝居の）一騎打ち', eff: { rep: 1 }, cast: [['leon', { expr: 'proud', pose: 'point' }]], bg: 'fire',
     text: '見物の旅人たちの前で、罠課の炎と煙のなか、勇者と「魔王様」（の着ぐるみ）が一騎打ち！\nレオンは書状を手に、意気揚々と帰っていった。',
@@ -408,7 +408,13 @@ async function finish(id) {
   $('#v-bubble').classList.add('hidden'); $('#toto-say').classList.add('hidden'); $('#word-hint').classList.add('hidden');
   await sleep(600);
   await playScene([{ bg: o.bg, caption: o.title, cast: o.cast, speaker: '', text: o.text }, { cast: [['leon', S.face]], speaker: 'レオン', text: o.last }], { painted: true });
-  report(id, o, before);
+  // 初回の合意・決裂は中間結果。レオンの再訪と後日談を経て初めて体験版を終える。
+  document.body.classList.add('leon-story');
+  $('#talk').classList.add('hidden');
+  window.scrollTo(0, 0);
+  const ending = await LEON_STORY.play(id, playScene);
+  document.body.classList.remove('leon-story');
+  report(id, o, before, ending);
 }
 
 function reflections() {
@@ -425,23 +431,25 @@ function reflections() {
   if (!r.length) r.push('レオンのことは、ほとんどわからないまま終わった。');
   return r;
 }
-function report(id, o, before) {
+function report(id, o, before, ending) {
   const el = document.createElement('div'); el.id = 'report';
   const memo = S.memoOrder.map((k) => `<li class="${S.memo[k].lv}">${S.memo[k].text}</li>`).join('') || '<li class="empty">（なし）</li>';
   const eff = [];
   if (S.stamina !== before) eff.push(`魔王様の元気 ${S.stamina - before}`);
   if (o.eff.rep) eff.push(`評判 ${o.eff.rep > 0 ? '+' : ''}${o.eff.rep}`);
-  el.innerHTML = `<h1>${o.title}</h1>
+  el.innerHTML = `<h1>${ending.title}</h1>
+    <div class="chapter-complete">レオン編　完</div>
     <div class="sub">${eff.join('　／　') || '魔王様の元気・評判に変化なし'}　（やりとり ${S.turn} 回）</div>
     <div class="rp-grid" style="grid-template-columns: 1fr 1fr">
-      <div class="rp-box"><h3>その後</h3><div>${o.text.replace(/\n/g, '<br>')}</div>${o.later ? `<div class="later">⏳ ${o.later}</div>` : ''}</div>
+      <div class="rp-box"><h3>最初の交渉：${o.title}</h3><div>${ending.note}</div><h3>レオンのその後</h3><div>${ending.text}</div></div>
       <div class="rp-box" style="background:#f3ead2;color:#3a2a1a"><h3 style="color:#7a3a10">トトのメモ</h3><ul id="memo-list" style="list-style:none;padding:0;margin:0;line-height:26px">${memo}</ul></div>
     </div>
-    <div class="ref"><h3>トトの気づき</h3>${reflections().map((x) => `・${x}`).join('<br>')}</div>
+    <div class="ref"><h3>トトの気づき</h3>${[...reflections(), ...ending.insights].map((x) => `・${x}`).join('<br>')}</div>
     <div style="margin-top:14px;display:flex;gap:12px;align-items:center"><button class="go" id="again" style="padding:10px 22px">タイトルへ戻る</button>
     <span style="opacity:.6;font-size:13px">話し方を変えると、レオンの話すことも、結末も変わる。</span></div>`;
   $('#stage').appendChild(el);
-  $('#stage').style.height = '700px';
+  $('#stage').style.height = '780px';
+  window.scrollTo(0, 0);
   $('#talk').classList.add('hidden');
   $('#again').onclick = () => {
     const url = new URL(location.href);
@@ -462,10 +470,11 @@ function playScene(beats, { painted = false } = {}) {
     if (paint) BOOK.setup($('#scene-cast'), beats); else $('#scene-cast').innerHTML = '';
     const q = beats.slice();
     let cast = [];
+    let selection;
     const step = () => {
       if (!q.length) {
         sc.classList.add('hidden'); sc.classList.remove('painted'); document.body.classList.remove('in-scene', 'scene-painted');
-        $('#scene-face').innerHTML = ''; curBg = null; return resolve();
+        $('#scene-face').innerHTML = ''; curBg = null; return resolve(selection);
       }
       const b = q.shift();
       if (b.bg && b.bg !== curBg) { $('#scene-bg').innerHTML = paint ? BOOK.bg(b.bg) : ART.bg[b.bg]; curBg = b.bg; }
@@ -477,7 +486,20 @@ function playScene(beats, { painted = false } = {}) {
       $('#scene-speaker').textContent = b.speaker || '';
       $('#scene-text').innerHTML = b.text || '';
       const ch = $('#scene-choices'); ch.innerHTML = '';
-      const btn = document.createElement('button'); btn.className = 'next-btn'; btn.textContent = q.length ? '▶ 次へ' : '▶ 続ける'; btn.onclick = step; ch.appendChild(btn);
+      if (b.options?.length) {
+        ch.classList.add('branch-choices');
+        let chosen = false;
+        for (const option of b.options) {
+          const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'story-choice';
+          btn.textContent = option.label; btn.dataset.choice = option.value;
+          btn.onclick = () => { if (chosen) return; chosen = true; selection = option.value; step(); };
+          ch.appendChild(btn);
+        }
+      } else {
+        ch.classList.remove('branch-choices');
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'next-btn';
+        btn.textContent = q.length ? '▶ 次へ' : '▶ 続ける'; btn.onclick = step; ch.appendChild(btn);
+      }
     };
     step();
   });
